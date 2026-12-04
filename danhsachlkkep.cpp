@@ -1,316 +1,349 @@
-#include<stdio.h>
+//dslk vong sinh vien;
 #include<stdlib.h>
+#include<stdio.h>
 #include<string.h>
 typedef struct{
-	char hoten[30];
-	int masv;
+	char hoTen[30];
+	int maSV;
 	float d1,d2,d3;
-	
 }Data;
 typedef struct tagNode{
 	Data infor;
-	struct tagNode*next,*prev;
+	struct tagNode*link;
+	
 }Node;
 typedef struct{
 	Node*pH;
 	Node*pT;
 	int spt;
 }LList;
-/////////////////////
+//khoi tao danh sach rong
 void initList(LList*L){
 	L->pH=NULL;
 	L->pT=NULL;
 	L->spt=0;
 }
+//kiem tra danh sach rong day
 int emptyList(LList L){
 	return (L.spt==0);
 }
-void insertDau(LList*L,Data x){
-	Node*pp;
-	pp=(Node*)malloc(sizeof(Node));
+void insertDau(LList*L,Data x){//them dau
+	Node*pp=(Node*)malloc(sizeof(Node));
+	
 	pp->infor=x;
-	pp->next=NULL;
-	pp->prev=NULL;
+	//pp->link=NULL;
 	if(emptyList(*L)){
 		L->pH=pp;
 		L->pT=pp;
+		pp->link=pp;// nut dau tien tro ve chinh no 
 	}else{
-		L->pH->prev=pp;
-		pp->next=L->pH;
-		L->pH=pp;
-		
+		pp->link=L->pH;//noi dau 
+		L->pH=pp;//cap nhat pH 
+		L->pT->link=L->pH; //duoi tro ve dau 
 	}
 	L->spt++;
 }
-void insertCuoi(LList*L,Data x){
+void insertCuoi(LList*L,Data x){//them cuoi
 	Node*pp;
 	pp=(Node*)malloc(sizeof(Node));
 	pp->infor=x;
-	pp->next=NULL;
-	pp->prev=NULL;
 	if(emptyList(*L)){
 		L->pH=pp;
 		L->pT=pp;
+		pp->link=pp;
 	}else{
-		L->pT->next=pp;
-		pp->prev=L->pT;
+		L->pT->link=pp;
 		L->pT=pp;
+		L->pT->link=L->pH;
 	}
 	L->spt++;
 }
-void insertSau(LList*L,Node*q,Data x){
+void insertSau(LList*L,Node*q,Data x){//them sau
 	Node*pp;
-	if(NULL==q) return;
-	else{
+	if(q==NULL){
+		return;
+	}else{
 		pp=(Node*)malloc(sizeof(Node));
 		pp->infor=x;
-		pp->next=q->next;
-		q->next->prev=pp;
-		q->next=pp;
-		pp->prev=q;
+		pp->link=q->link;
+		q->link=pp;
 		if(q==L->pT){
 			L->pT=pp;
 		}
+		L->pT->link=L->pH;
 		L->spt++;
-	}	
-}
-void xoaDau(LList*L){
-	Node*pp;
-	if(emptyList(*L)) return;
-	else{
-		pp=L->pH;
-		L->pH=pp->next;
-		if(L->pH!=NULL){
-			L->pH->prev=NULL;
-		}
-		free(pp);
-		L->spt--;
-		if(L->pH==NULL){
-			L->pT=NULL;
-		}
 	}
 }
-void xoaSau(LList*L,Node*q){
-	Node*pp;
-	if(NULL==q) {
-	return;
-}else{
-	pp=q->next;
-	q->next=pp->next;
-	if(pp->next!=NULL){
-		pp->next->prev=q;
-	}
-	free(pp);
-	L->spt--;
-	if(NULL==L->pT||pp==L->pT){
-		L->pT=q;
-	}
-	}
-}
-void xoaTheoTen(LList*L,char K[30]){
-	Node*pp=L->pH,*q;
-	while(pp!=NULL && !strstr(pp->infor.hoten,K)){
-		q=pp;
-		pp=pp->next;
-	}
-	if(NULL==pp){
-		return;
-	}else{
-		if(pp==L->pH){
-			xoaDau(L);
-		}else{
-			q=pp->prev;
-			xoaSau(L,q);
-		}
-	}
-}
-
-void chen_tang(LList*L,Data x){
-	Node*pp=L->pH,*q;
-	while(pp!=NULL && pp->infor.masv<x.masv){
-		q=pp;
-		pp=pp->next;
-	}
-	if(pp==L->pH){
+void chen_tang(LList*L,Data x){//chen theo masv
+	Node*pp=L->pH,*q=NULL;
+	if(emptyList(*L)){
 		insertDau(L,x);
+		return;
+	}
+	do{
+		if(pp->infor.maSV>=x.maSV){
+			break;
+		}
+		q=pp;
+		pp=pp->link;
+	}while(pp!=L->pH);
+	if(q==NULL){
+		insertDau(L,x);
+	}else if(pp==L->pH){
+		insertCuoi(L,x);
 	}else{
 		insertSau(L,q,x);
 	}
 }
-void tach(LList L,LList *L1,LList *L2){
+Node*tim_ma(LList L,int ma){//tim theo ma sv
+	Node*p=L.pH;
+	if(emptyList(L)){
+		return NULL;
+	}
+	do{
+		if(p->infor.maSV==ma){
+			return p;
+		}else{
+			p=p->link;
+		}
+	}while(p!=L.pH);
+	return NULL;
+}
+void tach(LList L,LList*L1,LList*L2){// tach ds
 	initList(L1);
 	initList(L2);
 	Node*pp=L.pH;
-	while(pp!=NULL){
-		float dtb=(pp->infor.d1+pp->infor.d2+pp->infor.d3)/3;
-		if(dtb>=5)
-			insertDau(L1,pp->infor);
-		else{
-			insertDau(L2,pp->infor);
-		}
-		pp=pp->next;
+	if(emptyList(L)){
+		return;
 	}
+	do{
+		if(pp->infor.d1>8 && pp->infor.d2>8 && pp->infor.d3>8){
+			insertCuoi(L1,pp->infor);
+		}else{
+			insertCuoi(L2,pp->infor);
+		}
+		pp=pp->link;
+	}while(pp!=L.pH);
 }
-void ghep(LList L1,LList L2,LList *L){
+void ghep(LList*L,LList L1,LList L2){
 	initList(L);
-	Node *p1=L1.pH;
+	Node*p1=L1.pH;
 	Node*p2=L2.pH;
-	
 		while(p1!=NULL && p2!=NULL){
 			insertCuoi(L,p1->infor);
 			insertCuoi(L,p2->infor);
-			p1=p1->next;
-			p2=p2->next;
+			p1=(p1==L1.pH)?NULL:p1->link;
+			p2=(p2==L2.pH)?NULL:p2->link;
 		}
 		while(p1!=NULL){
 			insertCuoi(L,p1->infor);
-			p1=p1->next;
+			p1=(p1==L1.pH)?NULL:p1->link;
 		}
 	
 		while(p2!=NULL){
 			insertCuoi(L,p2->infor);
-			p2=p2->next;	
+				p2=(p2==L2.pT)?NULL:p2->link;
 		}
-		
 	}
 
-void nhap(Data *x){
+void xoaDau(LList*L){
+	Node*pp=L->pH;
+	if(emptyList(*L)){
+		return;
+	}else{
+	     if(L->spt==1){
+	     	L->pH=NULL;
+	     	L->pT=NULL;
+		 }else{
+		 	L->pH=L->pH->link;
+		 	L->pT->link=L->pH;
+		 }
+		 free(pp);
+		 L->spt--;
+	}
+}
+void xoaSau(LList*L,Node*q){
+	if(emptyList(*L)||q==NULL||L->spt==1){
+		return;
+	}
+	Node*pp=q->link;
+	if(L->pT==pp){
+		L->pT=q;
+	}
+	q->link=pp->link;
+	L->pT->link=L->pH;
+	free(pp);
+	L->spt--;
+}
+void xoaTheoTen(LList*L,char k[30]){
+	Node*pp=L->pH,*q=NULL;
+	if(emptyList(*L)){
+		return;
+	}
+	do{
+		if(strstr(pp->infor.hoTen,k)){
+			if(pp==L->pH){
+				xoaDau(L);
+			}else{
+				xoaSau(L,q);
+			}
+			return;
+		}
+		q=pp;
+		pp=pp->link;
+	}while(pp!=L->pH);
+
+}
+void nhap(Data*x){
 	printf("Nhap ma sv:");
-	scanf("%d",&(x->masv));
-	if(x->masv>0){
-		printf("Nhap ho ten:");
-		scanf("%s",(x->hoten));
-		printf("Nhap diem mon 1:");
+	scanf("%d",&(x->maSV));
+	if(x->maSV>0){
+		printf("\nNhap ho ten sv:");
+		scanf("%s",(x->hoTen));
+		printf("\nNhap diem 1:");
 		scanf("%f",&(x->d1));
-		printf("Nhap diem mon 2:");
+		printf("\nNhap diem 2:");
 		scanf("%f",&(x->d2));
-		printf("Nhap diem mon 3:");
+		printf("\nNhap diem 3:");
 		scanf("%f",&(x->d3));
 	}
 }
-
 void in(Data x){
-	printf("Ten: %s,Ma sv: %d,Diem mon 1: %.2f,Diem mon 2:%.2f,Diem mon 3:%.2f\n",x.hoten,x.masv,x.d1,x.d2,x.d3);
+	printf("Ten: %s, Ma sinh vien: %d, Diem 1: %.2f, Diem 2: %.2f, Diem 3: %.2f\n",x.hoTen,x.maSV,x.d1,x.d2,x.d3);
 }
-void processNode(Node*p){
-	in(p->infor);
-}
-void processList(LList L){
+/*void processList(LList L){//neu co * thi dung ->, khong thi .
 	Node*pp=L.pH;
-	while(pp!=NULL){
+	do{
 		processNode(pp);
 		pp=pp->next;
+	}while(pp!=pH);
+}*/
+void  processList(LList L){
+	if(emptyList(L)){
+		return;
+	}else{
+		Node*pp=L.pH;
+		do{
+			in(pp->infor);
+			pp=pp->link;
+		}while(pp!=L.pH);
 	}
-}
 
-////////////////
+}
 int main(){
-	LList L,L1,L2,L3;
+	LList L,L1,L2;
 	int kt=0;
+	//Node*p;
 	Data x;
-	initList(&L);///tao ds
+	int chon;
+	initList(&L);
 	initList(&L1);
 	initList(&L2);
-	initList(&L3);
-	int chon,ma;
-	Node*p;
+	
+
+	
 	do{
-		printf("\nChuong trinh lam viec voi DSLKD sinh vien\n");
-		printf("1.Them nut vao dau danh sach\n");
-		printf("2.Them nut vao cuoi danh sach\n");
-		printf("3.Them nut vao sau 1 nut khac trong danh sach\n");
-		printf("4:Xoa nut dau\n");
-		printf("5:Xoa nut sau\n");
+		printf("1:Them vao dau danh sach\n");
+		printf("2:Them vao cuoi danh sach\n");
+		printf("3:Them nut moi sau 1 nut khac theo ma sv\n");
+		printf("4:Tach danh sach sinh vien co hoc bong\n");
+		printf("5:Ghep\n");
 		printf("6:Chen tang\n");
-		printf("7:Tach\n");
-		printf("8:Ghep\n");
-		printf("9.Exit\n");
-		printf("Hay lua chon:");
+		printf("7:Xoa dau\n");
+		printf("8:Xoa sau theo ho ten\n");
+		printf("9:Duyet danh sach\n");
+		printf("0:Thoat\n");
 		
+		printf("Chon:");
 		scanf("%d",&chon);
 		switch(chon){
 			case 1:
-				printf("Nhap so thong tin sinh vien can them\n");
+				printf("\nNhap thong tin sinh vien can them\n");
 				nhap(&x);
-				if(x.masv>0){
+				if(x.maSV>0){
 					insertDau(&L,x);
 				}
 				break;
 			case 2:
+				printf("\nNhap thong tin sinh vien can them\n");
 				nhap(&x);
-				if(x.masv>0){
+				if(x.maSV>0){
 					insertCuoi(&L,x);
 				}
 				break;
-			case 3:
-				nhap(&x);
-				if(x.masv>0){
-					printf("Nhap ma sv muon chen them sau:");
-					scanf("%d",&ma);
-					p=L.pH;
-					while(p!=NULL && p->infor.masv!=ma){
-						p=p->next;
+			case 3:{
+				
+				int ma;
+				printf("\nNhap ma sinh vien cua nut muon them sau\n");
+				scanf("%d",&ma);
+				Node*q=tim_ma(L,ma);
+				if(q!=NULL){
+						printf("Nhap so thong tin sinh vien can them\n");
+						nhap(&x);
+						if(x.maSV>0){
+						insertSau(&L,q,x);
 					}
-					if(p!=NULL){
-					insertSau(&L,p,x);
-				}else{
-					printf("Khong tim thay sinh vien\n");
-				}
+					}else{
+						printf("Khong thay sinh vien\n");
+					}
+				break;
 			}
-			break;
-		    case 4:
-		    	xoaDau(&L);
-		    	break;
-		    case 5:
-		    	printf("Nhap ma sv muon xoa sau: ");
-		    	scanf("%d",&ma);
-		    	p=L.pH;
-		    	while(p!=NULL && p->infor.masv!=ma){
-		    		p=p->next;
-				}
-		    
-		    	if(p!=NULL){
-		    		printf("Khong tim thay sinh vien\n");
-				}else if( p->next!=NULL){
-					printf("Khong co nut de xoa sau\n");
+			case 4:
+				tach(L,&L1,&L2);
+				kt=1;
+				printf("\nDanh sach 1\n");
+				if(L1.spt==0){
+					printf("Khong co sinh vien nao\n");
 				}else{
-		    		xoaSau(&L,p);	
+					processList(L1);
 				}
-		    	break;
-		    case 6:
-		    	nhap(&x);
-		    	if(x.masv>0){
-		    		chen_tang(&L,x);
+				printf("\nDanh sach 2\n");
+				if(L2.spt==0){
+					printf("Khong co sinh vien nao\n");
+				}else{
+					processList(L2);
+				}
+				break;
+			case 5:
+				if(kt==1){
+					ghep(&L,L1,L2);//tham phai theo thu tu tham so o ghep()
+					printf("\nDanh sach da ghep\n");
+					processList(L);
+				}else{
+					printf("\nChua co danh sach tach\n");
+				}
+				break;
+			case 6:
+				printf("\nNhap thong tin sinh vien can chen\n");
+				nhap(&x);
+				if(x.maSV>0){
+					chen_tang(&L,x);
 				}
 				break;
 			case 7:
-				tach(L,&L1,&L2);
-				kt=1;
-				printf("\nDanh sach thu 1\n");
-				processList(L1);
-				printf("\nDanh sach thu 2\n");
-				processList(L2);
+				xoaDau(&L);
 				break;
 			case 8:
-				if(kt==1){
-					ghep(L1,L2,&L3);
-					printf("\nDanh sach da ghep\n");
-					processList(L3);
-				}else{
-					printf("Chua co danh sach tach san\n");
-				}
+				char ten[30];
+				printf("\nNhap ho ten sinh vien can xoa\n");
+				scanf("%s",ten);
+				xoaTheoTen(&L,ten);
 				break;
 			case 9:
-				printf("Closed!\n");
+				printf("\nDanh sach sinh vien\n");
+				processList(L);
+				break;
+			case 0:
+				printf("\nCLOSED!\n");
 				break;
 			default:
-				printf("Lua chon khong hop le\n");
-			}
-			if(chon>=1 && chon<=6){
-				printf("\nDanh sach hien tai\n");
-				processList(L);
-			}		
-		}while(chon!=9);
-		
-	
+				printf("Lua chon lai\n");
+				break;		
+		}
+		if(chon==1||chon==2||chon==3||chon==6||chon==8||chon==7){
+			printf("\nDanh sach hien tai\n");
+			processList(L);
+		}
+	}while(chon!=0);
 }
+
